@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aguacero: where will the water go on your patio?</title>
+<meta name="description" content="Trace your patio, enter a few measured heights and pour a storm on it.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23B4603E'/><path d='M16 5c5 7 8 11 8 14a8 8 0 1 1-16 0c0-3 3-7 8-14Z' fill='%231D4E57'/></svg>">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./js/main.js"></script>
+</head>
+<body data-screen="storm">
+<header class="rail">
+  <h1>Agua<wbr>cero</h1>
+  <nav>
+    <button data-go="storm"></button>
+    <button data-go="trace"></button>
+    <button data-go="sheet"></button>
+  </nav>
+  <button id="lang"></button>
+</header>
+
+<main id="storm" class="screen">
+  <div class="stage">
+    <canvas id="scene" tabindex="0" aria-label="Patio in three dimensions. Left and right arrows turn it."></canvas>
+    <div id="handles"></div>
+    <div class="headline">
+      <p id="status" role="status"></p>
+      <p id="note"></p>
+    </div>
+    <button id="drawMine" class="primary"></button>
+  </div>
+  <aside class="gauge">
+    <p class="big"><span id="minutes">0:00</span></p>
+    <p class="caption" data-t="clock"></p>
+    <div class="tube" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
+    <p class="big"><span id="litres">0</span></p>
+    <p class="caption" data-t="litres"></p>
+    <dl>
+      <div><dd id="standing">0</dd><dt data-t="standing"></dt></div>
+      <div><dd id="drained">0</dd><dt data-t="inDrain"></dt></div>
+      <div id="indoorsRow"><dd id="indoors">0</dd><dt data-t="indoors"></dt></div>
+    </dl>
+  </aside>
+  <footer class="bar">
+    <fieldset class="rain">
+      <legend data-t="rain"></legend>
+      <div class="seg" id="rates">
+        <button data-rate="8" data-t="light"></button>
+        <button data-rate="30" data-t="heavy"></button>
+        <button data-rate="63" data-t="preset"></button>
+        <label><span data-t="custom"></span><input id="custom" type="number" min="1" max="200" inputmode="numeric"></label>
+      </div>
+    </fieldset>
+    <fieldset class="change">
+      <legend data-t="drain"></legend>
+      <button id="leaves"></button>
+    </fieldset>
+    <fieldset class="change" id="sillSet">
+      <legend id="sillLegend"></legend>
+      <div class="stepper">
+        <button id="doorPick"></button>
+        <button id="sillDown" aria-label="Lower sill 5 mm">−</button>
+        <output id="sillValue"></output>
+        <button id="sillUp" aria-label="Raise sill 5 mm">+</button>
+      </div>
+    </fieldset>
+    <fieldset class="change">
+      <legend data-t="slope"></legend>
+      <div class="stepper">
+        <button id="recut"></button>
+        <input id="fall" type="range" min="5" max="25" step="1" value="15">
+        <output id="fallValue"></output>
+      </div>
+    </fieldset>
+    <div class="actions">
+      <input id="scrub" type="range" min="0" value="0" aria-label="Time / Tiempo">
+      <button id="stop" data-t="stop"></button>
+      <button id="again" class="solid" data-t="again"></button>
+    </div>
+  </footer>
+</main>
+
+<main id="trace" class="screen">
+  <div class="tools">
+    <div class="seg steps" id="tools"></div>
+    <p id="hint" role="status"></p>
+  </div>
+  <div class="board">
+    <canvas id="plan" aria-label="Flat plan of your patio. Arrows move the pointer, Enter places."></canvas>
+    <canvas id="loupe" width="260" height="260" aria-hidden="true"></canvas>
+  </div>
+  <div class="panel">
+    <form id="entry" hidden></form>
+    <form id="rectForm">
+      <label><span data-t="width"></span><input id="rectWidth" type="number" step="0.1" min="0.5" max="40" inputmode="decimal" value="4"></label>
+      <label><span data-t="depth"></span><input id="rectDepth" type="number" step="0.1" min="0.5" max="40" inputmode="decimal" value="3"></label>
+      <button data-t="rectangle"></button>
+    </form>
+    <details id="guide">
+      <summary data-t="guide"></summary>
+      <svg viewBox="0 0 340 170" role="img" aria-label="Clear hose with water at the same level at both ends">
+        <rect x="0" y="0" width="22" height="150" fill="#d6d1c6"/>
+        <path d="M0 128 L190 140 L340 152 L340 170 L0 170Z" fill="#b4603e"/>
+        <path d="M34 40 V112 C34 170 80 100 150 130 C220 162 292 80 292 60 V40" fill="none" stroke="#8d9396" stroke-width="11" stroke-linecap="round"/>
+        <path d="M34 62 V112 C34 170 80 100 150 130 C220 162 292 80 292 62" fill="none" stroke="#5f8f8c" stroke-width="7"/>
+        <path d="M22 62 H330" stroke="#172125" stroke-width="1.5" stroke-dasharray="5 5"/>
+        <path d="M58 64 V128 M52 64 H64 M52 128 H64 M314 64 V150 M308 64 H320 M308 150 H320" stroke="#172125" stroke-width="2"/>
+        <text x="68" y="100">101</text><text x="318" y="112">130</text>
+      </svg>
+      <ol><li data-t="guide1"></li><li data-t="guide2"></li><li data-t="guide3"></li></ol>
+    </details>
+    <div class="row">
+      <div class="seg" id="surface"><button data-surface="tile" data-t="tile"></button><button data-surface="cement" data-t="cement"></button></div>
+      <button id="undo" data-t="undo"></button>
+      <button id="clear" data-t="clear"></button>
+      <button id="pour" class="primary" data-t="pour"></button>
+    </div>
+  </div>
+</main>
+
+<main id="sheet" class="screen">
+  <div class="sheetActions"><button id="print" class="primary" data-t="print"></button></div>
+  <article id="page">
+    <header><h2 data-t="sheetTitle"></h2><p id="sheetMeta"></p></header>
+    <div class="plans">
+      <figure><canvas id="before"></canvas><figcaption id="beforeText"></figcaption></figure>
+      <figure><canvas id="after"></canvas><figcaption id="afterText"></figcaption></figure>
+    </div>
+    <p class="legend" data-t="legend"></p>
+    <table id="results"></table>
+    <table id="points"></table>
+    <div id="notes"></div>
+    <footer><h3 data-t="limitsTitle"></h3><p data-t="limits"></p></footer>
+  </article>
+</main>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "aguacero",
+  "version": "0.1.0",
+  "description": "Pour a storm on your patio and see which door the water reaches",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc && node scripts/build.mjs",
+    "start": "npm run build && node scripts/serve.mjs",
+    "test": "node --test test/*.test.ts",
+    "bench": "node scripts/bench.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "@types/node": "^24.0.0"
+  }
+}

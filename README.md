@@ -8,6 +8,8 @@ You have a terrace that ponds, or lets water in at a door, and you are about to 
 
 English and Spanish. No accounts, no server: your drawing stays in your browser.
 
+**Try it:** https://nataliamw.github.io/aguacero/
+
 ## Run it
 
 ```bash

@@ -36,7 +36,7 @@ const es: Record<Key, string> = {
   storm: 'Lluvia', trace: 'Trazar', sheet: 'Hoja', other: 'English', drawMine: 'Dibujar el mío', sample: 'Patio de ejemplo',
   rain: 'Lluvia', light: 'Leve 8', heavy: 'Fuerte 30', preset: '63', custom: 'Otra', rateUnit: 'mm/h', minutes: 'Minutos',
   again: 'Llover otra vez', stop: 'Parar la lluvia', cover: 'Tirar hojas al sumidero', wipe: 'Barrer las hojas', sill: 'umbral', slope: 'Piso',
-  asMeasured: 'Como está', recut: 'Recortar al sumidero', fall: 'Caída', door: 'Puerta', drain: 'Sumidero', speed: 'Velocidad del reloj',
+  asMeasured: 'Como está', recut: 'Dar caída al sumidero', fall: 'Caída', door: 'Puerta', drain: 'Sumidero', speed: 'Velocidad del reloj',
   clock: 'Reloj de lluvia', litres: 'litros de lluvia', inDrain: 'al sumidero', standing: 'empozados', indoors: 'sobre umbrales',
   spare: 'mm bajo el umbral', atSill: 'Agua en el umbral', pouring: 'Lloviendo…', time: 'Tiempo',
   covered: 'Hay hojas en el sumidero. Arrastra sobre ellas.', raining: 'Llueve {rate} mm/h sobre {area} m²: {flow} litros por minuto.',

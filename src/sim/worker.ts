@@ -4,6 +4,7 @@ import { frameOf, record, retune, startRun } from './session.ts'
 
 const tickMs = 40
 const budgetMs = 30
+const catchUpBudgetMs = 90
 const drainOutSeconds = 45
 
 let run: Run | null = null
@@ -20,7 +21,7 @@ function tick() {
     const pace = (speed * tickMs) / 1000
     const due = catchUp > 0 ? catchUp : run.settled ? Math.min(extra, pace) : pace
     if (due > 0) {
-      const until = performance.now() + budgetMs
+      const until = performance.now() + (catchUp > 0 ? catchUpBudgetMs : budgetMs)
       let left = due
       while (left > 1e-6 && performance.now() < until) {
         const chunk = Math.min(left, 0.4)
@@ -34,7 +35,7 @@ function tick() {
     if (dirty) send({ type: 'frame', frame: frameOf(run), run: runId })
     dirty = false
   }
-  setTimeout(tick, tickMs)
+  setTimeout(tick, catchUp > 0 ? 0 : tickMs)
 }
 
 onmessage = ({ data }: MessageEvent<Request>) => {

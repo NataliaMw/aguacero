@@ -76,3 +76,17 @@ export function clampInside(p: Vec, corners: Vec[], margin = 0.12): Vec {
   const normal = outwardNormal(corners, near.edge)
   return { x: foot.x - normal.x * margin, y: foot.y - normal.y * margin }
 }
+
+const side = (a: Vec, b: Vec, p: Vec) => Math.sign((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x))
+
+export function crossesItself(corners: Vec[]) {
+  const n = corners.length
+  return corners.some((a, i) => {
+    const b = corners[(i + 1) % n]
+    return corners.some((c, j) => {
+      const d = corners[(j + 1) % n]
+      if (j <= i + 1 || (i === 0 && j === n - 1)) return false
+      return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0
+    })
+  })
+}

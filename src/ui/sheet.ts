@@ -1,7 +1,7 @@
 import { buildModel } from '../core/domain.ts'
 import { contours } from '../core/contour.ts'
 import { area } from '../core/geometry.ts'
-import { propose } from '../core/proposal.ts'
+import { propose, sillLifts, usualFall } from '../core/proposal.ts'
 import { pondDepth } from '../core/run.ts'
 import type { Patio } from '../core/types.ts'
 import { drawPlan, fitView } from '../render/plan.ts'
@@ -74,13 +74,16 @@ export async function showSheet() {
   const fall = proposal?.fall ?? defaultFall
   const after = proposing ? { ...before, fall } : after0
   const percent = number(fall * 100, 1)
+  const asIs = proposing && start.drainOpen < 0.5 ? start : null
+  const head = ['', ...(asIs ? [t('asIs')] : []), t('before'), t('after')]
 
   $('#sheetMeta').textContent = `${new Date().toLocaleDateString(getLang())} · ${t('area')} ${number(area(before.corners), 1)} m² · ${t('stormLine', { rate: app.storm.rate, min: app.storm.minutes })}`
-  $('#beforeText').textContent = proposing ? `${t('before')}: ${t('drainClear')}` : t('before')
-  $('#afterText').textContent = `${t('after')}: ${proposing ? `${t('proposed', { n: percent })}, ${t('drainClear')}` : t('asNow')}`
+  const leaves = (patio: Patio) => (patio.drain && patio.drainOpen < 0.5 ? `, ${t('leavesOn')}` : '')
+  $('#beforeText').textContent = proposing ? `${t('before')}: ${t('drainClear')}` : `${t('before')}${leaves(before)}`
+  $('#afterText').textContent = `${t('after')}: ${proposing ? `${t('proposed', { n: percent })}, ${t('drainClear')}` : `${t('asNow')}${leaves(after)}`}`
   plan('#before', before, null)
   plan('#after', after, null)
-  table('#results', ['', t('before'), t('after')], [[t('working'), '', '']])
+  table('#results', head, [[t('working'), ...head.slice(1).map(() => '')]])
   table(
     '#points',
     [t('point'), t('measured'), t('target'), t('change')],
@@ -95,10 +98,13 @@ export async function showSheet() {
   $('#notes').replaceChildren(
     ...(high ? [element('p', { className: 'plain' }, t('highLow', { point: high.label, mm: Math.round(high.run * fall * 1000), m: number(high.run, 1) }))] : []),
     ...(proposal && proposal.limitedBy !== null ? [element('p', { className: 'plain' }, t('limited', { door: proposal.limitedBy + 1, n: percent }))] : []),
+    ...(proposal && fall < usualFall
+      ? [element('p', {}, t('flat', { n: percent })), ...sillLifts(before).map(d => element('p', {}, t('lift', { door: d.door + 1, mm: d.lift })))]
+      : []),
     ...(proposal?.tightDoors ?? []).map(d => element('p', {}, t('tight', { door: d.door + 1, mm: d.shortBy }))),
   )
 
-  const [first, second] = await Promise.all([solve(before), solve(after)])
+  const [first, second, current] = await Promise.all([solve(before), solve(after), asIs ? solve(asIs) : null])
   plan('#before', before, first)
   plan('#after', after, second)
   const door = (frame: Frame, index: number) => {
@@ -106,12 +112,13 @@ export async function showSheet() {
     if (!state) return ''
     if (state.reachedAt !== null) return `${t('reached')} ${clock(state.reachedAt)}`
     const closest = (state.margin + state.depth - state.peak) * 1000
-    return `${t('never')} (${number(Math.max(0, closest))} mm)`
+    return t('spareSill', { mm: number(Math.max(0, closest)) })
   }
-  table('#results', ['', t('before'), t('after')], [
-    [t('ponded'), `${number(first.ponded, 1)} m²`, `${number(second.ponded, 1)} m²`],
-    [t('standingL'), `${number(first.volumes.stored * 1000)} L`, `${number(second.volumes.stored * 1000)} L`],
-    ...before.doors.map((_, i) => [`${t('door')} ${i + 1}`, door(first, i), door(second, i)]),
+  const frames = [...(current ? [current] : []), first, second]
+  table('#results', head, [
+    [t('ponded'), ...frames.map(frame => `${number(frame.ponded, 1)} m²`)],
+    [t('standingL'), ...frames.map(frame => `${number(frame.volumes.stored * 1000)} L`)],
+    ...before.doors.map((_, i) => [`${t('door')} ${i + 1}`, ...frames.map(frame => door(frame, i))]),
   ])
   document.body.dataset.sheetReady = 'true'
 }

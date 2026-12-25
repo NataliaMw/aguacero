@@ -13,6 +13,18 @@ export type Proposal = {
   tightDoors: { door: number; shortBy: number }[]
 }
 export const leastFall = 0.005
+export const usualFall = 0.0125
+
+export function sillLifts(patio: Patio, fall = usualFall) {
+  const { drain } = patio
+  if (!drain) return []
+  const { measured } = floorOf({ ...patio, fall: null })
+  return patio.doors.flatMap((door, index) => {
+    const floorAtDoor = measured(drain.x, drain.y) + fall * distance(doorCentre(patio, door), drain)
+    const shortBy = floorAtDoor + doorClearance - sillLevel(patio, index, measured)
+    return shortBy > 1e-6 ? [{ door: index, lift: Math.ceil(shortBy * 200) * 5 }] : []
+  })
+}
 
 export function fittingFall(patio: Patio, wanted: number) {
   const { drain } = patio

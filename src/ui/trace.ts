@@ -1,4 +1,4 @@
-import { distance, edgeEnds, nearestEdge, inPolygon, doorCentre } from '../core/geometry.ts'
+import { area, crossesItself, distance, edgeEnds, nearestEdge, inPolygon, doorCentre } from '../core/geometry.ts'
 import { calibrate, emptyPatio, missing, rectangle } from '../core/store.ts'
 import type { Patio, Vec } from '../core/types.ts'
 import { drawPlan, fitView, toScreen, toWorld, type View } from '../render/plan.ts'
@@ -20,6 +20,7 @@ let drawing: Vec[] = []
 let view: View = { scale: 50, x: 40, y: 40 }
 let history: Patio[] = []
 let cursor: Vec | null = null
+let warning: Key | null = null
 
 const closed = () => app.mine.corners.length >= 3
 const shown = (): Patio => (closed() ? app.mine : { ...app.mine, corners: drawing, edges: drawing.map(() => 'wall') })
@@ -68,7 +69,7 @@ export function draw() {
     context.lineTo(p.x, p.y + 16)
     context.stroke()
   }
-  $('#hint').textContent = t(hints[tool])
+  $('#hint').textContent = t(warning ?? hints[tool])
   tools.forEach((name, index) => {
     const button = toolButtons[index]
     button.replaceChildren(element('b', {}, String(index + 1)), t(name))
@@ -130,6 +131,12 @@ function snap(point: Vec) {
 
 function closeShape() {
   if (drawing.length < 3) return
+  if (crossesItself(drawing) || area(drawing) < 0.5) {
+    drawing = []
+    warning = 'badShape'
+    draw()
+    return
+  }
   commit({ ...app.mine, corners: drawing, edges: drawing.map(() => 'wall') })
   drawing = []
   frameView()
@@ -203,8 +210,15 @@ function tapHeights(point: Vec) {
 
 function tap(point: Vec) {
   entry.hidden = true
-  if (!closed()) tapOutline(point)
-  else if (tool === 'length') tapLength(point)
+  warning = null
+  entry.classList.toggle('top', toScreen(view, point).y > canvas.clientHeight / 2)
+  if (!closed()) {
+    const corners = drawing.length
+    tapOutline(point)
+    if (!closed() && !drawing.length && corners > 2) return
+    return draw()
+  }
+  if (tool === 'length') tapLength(point)
   else if (tool === 'drain') {
     if (inPolygon(point, app.mine.corners)) commit({ ...app.mine, drain: point, drainOpen: 1 })
   } else if (tool === 'doors') tapDoors(point)

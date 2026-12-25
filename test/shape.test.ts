@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { contours } from '../src/core/contour.ts'
-import { area, clampInside, inPolygon, outwardNormal } from '../src/core/geometry.ts'
-import { propose } from '../src/core/proposal.ts'
+import { area, clampInside, crossesItself, inPolygon, outwardNormal } from '../src/core/geometry.ts'
+import { propose, sillLifts, usualFall } from '../src/core/proposal.ts'
 import { samplePatio, sampleStorm } from '../src/core/sample.ts'
 import { calibrate, missing, parseSaved, rectangle } from '../src/core/store.ts'
 import { surfaceThrough } from '../src/core/surface.ts'
@@ -77,4 +77,18 @@ test('one sweep clears the leaf mat off the drain and it stays off', () => {
   sweep(leaves, { x: 2.2, y: 1.9 }, { x: 3.8, y: 2.2 }, drain)
   for (let i = 0; i < 90; i++) drift(leaves, 1 / 30, corners, p => ({ u: (drain.x - p.x) / 5, v: (drain.y - p.y) / 5, h: 0.02 }), drain)
   assert.equal(drainOpening(leaves, drain), 1)
+})
+
+test('crossed sides are caught and an L shape is not', () => {
+  assert.ok(!crossesItself(lShape))
+  assert.ok(crossesItself([{ x: 0, y: 0 }, { x: 4, y: 3 }, { x: 4, y: 0 }, { x: 0, y: 3 }]))
+})
+
+test('the sill lift makes room for the usual fall', () => {
+  const patio = samplePatio()
+  const lifts = sillLifts(patio)
+  assert.ok(lifts.length > 0)
+  const raised = { ...patio, doors: patio.doors.map((door, i) => ({ ...door, sill: door.sill + (lifts.find(l => l.door === i)?.lift ?? 0) })) }
+  assert.deepEqual(sillLifts(raised), [])
+  assert.equal(propose(raised, usualFall)!.tightDoors.length, 0)
 })

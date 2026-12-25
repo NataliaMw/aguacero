@@ -1,7 +1,7 @@
 import { buildModel, type Model } from '../core/domain.ts'
 import { contours } from '../core/contour.ts'
 import { area, doorCentre } from '../core/geometry.ts'
-import { fittingFall, propose } from '../core/proposal.ts'
+import { fittingFall, propose, usualFall } from '../core/proposal.ts'
 import { pondDepth } from '../core/run.ts'
 import { missing } from '../core/store.ts'
 import type { Patio, Vec } from '../core/types.ts'
@@ -261,7 +261,9 @@ export function refresh() {
   $('#note').textContent =
     typeof limit === 'number'
       ? t('aboveSill', { door: limit + 1 })
-      : scene ? (model ? t('heightsNote', { n: Math.round(levelScale()) }) : '') : t('noGl')
+      : patio.fall !== null && patio.fall < usualFall
+        ? t('flatShort', { n: Math.round(patio.fall * 1000) })
+        : scene ? (model ? t('heightsNote', { n: Math.round(levelScale()) }) : '') : t('noGl')
   $('#drawMine').textContent = app.mode === 'sample' ? t('drawMine') : t('sample')
   const time = current?.time ?? 0
   const rainSeconds = app.storm.minutes * 60
